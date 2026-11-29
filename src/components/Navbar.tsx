@@ -5,7 +5,6 @@ import { NavLink, useNavigate } from 'react-router-dom'
 const links = [
   { to: '/', label: 'Untuk Anda', end: true },
   { to: '/communities', label: 'Komunitas', end: false },
-  { to: '/inbox', label: 'Kotak Masuk', end: false },
   { to: '/profile', label: 'Anda', end: false },
   { to: '/settings', label: 'Pengaturan', end: false },
 ]

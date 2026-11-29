@@ -1,5 +1,4 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
-import InboxPage from './pages/InboxPage'
 import CommunitiesPage from './pages/CommunitiesPage'
 import CreateCommunityPage from './pages/CreateCommunityPage'
 import CreatePostPage from './pages/CreatePostPage'
@@ -26,7 +25,6 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/search" element={<SearchPage />} />
-        <Route path="/inbox" element={<InboxPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
