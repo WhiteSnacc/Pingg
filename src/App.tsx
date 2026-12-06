@@ -4,6 +4,7 @@ import CreateCommunityPage from './pages/CreateCommunityPage'
 import CreatePostPage from './pages/CreatePostPage'
 import FeedPage from './pages/FeedPage'
 import LoginPage from './pages/LoginPage'
+import ModerationPage from './pages/ModerationPage'
 import NotFoundPage from './pages/NotFoundPage'
 import PostPage from './pages/PostPage'
 import ProfilePage from './pages/ProfilePage'
@@ -19,6 +20,7 @@ function App() {
         <Route path="/" element={<FeedPage />} />
         <Route path="/communities" element={<CommunitiesPage />} />
         <Route path="/communities/create" element={<CreateCommunityPage />} />
+        <Route path="/p/:subpingg/mod" element={<ModerationPage />} />
         <Route path="/p/:subpingg" element={<SubpinggPage />} />
         <Route path="/post/:id" element={<PostPage />} />
         <Route path="/submit" element={<CreatePostPage />} />

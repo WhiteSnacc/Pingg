@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { formatRelativeTime } from '../lib/formatRelativeTime'
 import type { Post } from '../types'
+import ShareButton from './ShareButton'
 import VoteButtons from './VoteButtons'
 
 interface PostCardProps {
@@ -95,18 +96,16 @@ function PostCard({ post }: PostCardProps) {
         >
           {post.commentCount} Komentar
         </Link>
-        <button
-          type="button"
+        <ShareButton
+          postId={post.id}
+          title={post.title}
           className="ml-auto rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-mint hover:text-forest"
-          onClick={() => {
-            void navigator.clipboard.writeText(window.location.href)
-          }}
         >
           <span className="hidden sm:inline">Bagikan</span>
           <span className="sm:hidden" aria-label="Bagikan">
             ↗
           </span>
-        </button>
+        </ShareButton>
       </div>
     </article>
   )

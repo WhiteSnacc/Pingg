@@ -11,6 +11,10 @@ import type {
 import { supabaseClient } from './supabase'
 
 type FeedSort = 'terbaru' | 'teratas'
+export type ModerationPostStatus =
+  | 'aktif'
+  | 'menunggu_tinjauan'
+  | 'dihapus_moderator'
 type ProfileRow = Tables<'profiles'>
 
 const feedSelect = `
@@ -318,6 +322,67 @@ export async function getPostsBySubpingg(name: string): Promise<Post[]> {
     data.map((post) => post.id),
   )
   return data.map((post) => mapPost(post, votes.get(post.id) ?? 0))
+}
+
+export async function isModerator(
+  subpinggId: string,
+  userId: string,
+): Promise<boolean> {
+  const { data, error } = await getClient()
+    .from('subpingg_moderators')
+    .select('user_id')
+    .eq('subpingg_id', subpinggId)
+    .eq('user_id', userId)
+    .maybeSingle()
+  if (error) {
+    throw error
+  }
+  return data !== null
+}
+
+export async function getModerationQueue(name: string): Promise<Post[]> {
+  const { data: subpingg, error: subpinggError } = await getClient()
+    .from('subpinggs')
+    .select('id')
+    .eq('name', name)
+    .maybeSingle()
+  if (subpinggError) {
+    throw subpinggError
+  }
+  if (!subpingg) {
+    return []
+  }
+
+  const { data, error } = await feedQuery()
+    .eq('subpingg_id', subpingg.id)
+    .in('status', ['menunggu_tinjauan', 'dihapus_moderator'])
+    .order('created_at', { ascending: true })
+  if (error) {
+    throw error
+  }
+  return data.map((post) => mapPost(post))
+}
+
+export async function reportPost(postId: string): Promise<void> {
+  const { error } = await getClient().rpc('report_post', {
+    p_post_id: postId,
+  })
+  if (error) {
+    throw error
+  }
+}
+
+export async function setPostStatus(
+  postId: string,
+  status: ModerationPostStatus,
+): Promise<void> {
+  const { error } = await getClient().rpc('set_post_status', {
+    p_post_id: postId,
+    p_status: status,
+  })
+  if (error) {
+    throw error
+  }
 }
 
 export async function getPostDetail(id: string): Promise<PostDetail | null> {

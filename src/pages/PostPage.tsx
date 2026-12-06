@@ -3,10 +3,11 @@ import type { FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import CommentItem from '../components/CommentItem'
 import Navbar from '../components/Navbar'
+import ShareButton from '../components/ShareButton'
 import VoteButtons from '../components/VoteButtons'
 import { useAuth } from '../hooks/useAuth'
 import { formatRelativeTime } from '../lib/formatRelativeTime'
-import { createComment, getPostDetail } from '../lib/queries'
+import { createComment, getPostDetail, reportPost } from '../lib/queries'
 import { getYouTubeEmbedUrl } from '../lib/youtube'
 import type { PostDetail } from '../types'
 
@@ -27,6 +28,9 @@ function PostPage() {
   const [commentText, setCommentText] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [commentError, setCommentError] = useState<string | null>(null)
+  const [reportSubmitting, setReportSubmitting] = useState(false)
+  const [reportError, setReportError] = useState<string | null>(null)
+  const [reported, setReported] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -151,6 +155,19 @@ function PostPage() {
     }
   }
 
+  const handleReport = async () => {
+    setReportSubmitting(true)
+    setReportError(null)
+    try {
+      await reportPost(post.id)
+      setReported(true)
+    } catch {
+      setReportError('Laporan gagal dikirim. Silakan coba lagi.')
+    } finally {
+      setReportSubmitting(false)
+    }
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
       <Navbar />
@@ -260,15 +277,44 @@ function PostPage() {
               <span className="rounded-full border border-forest/20 bg-mint px-3 py-1.5 text-xs font-semibold text-forest">
                 {post.commentCount} komentar
               </span>
-              <button
-                type="button"
+              {user && user.id !== post.author.id ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  {reported ? (
+                    <p role="status" className="text-xs text-forest">
+                      Terima kasih, laporan Anda telah dikirim.
+                    </p>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={reportSubmitting}
+                      onClick={() => void handleReport()}
+                      className="rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-mint hover:text-forest disabled:opacity-60"
+                    >
+                      {reportSubmitting ? 'Mengirim...' : 'Laporkan'}
+                    </button>
+                  )}
+                  {reportError ? (
+                    <p role="alert" className="text-xs text-crimson">
+                      {reportError}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+              {!user && !authLoading ? (
+                <Link
+                  to="/login"
+                  className="rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-mint hover:text-forest"
+                >
+                  Laporkan
+                </Link>
+              ) : null}
+              <ShareButton
+                postId={post.id}
+                title={post.title}
                 className="ml-auto rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-mint hover:text-forest"
-                onClick={() => {
-                  void navigator.clipboard.writeText(window.location.href)
-                }}
               >
                 ↗ Bagikan
-              </button>
+              </ShareButton>
             </div>
           </article>
 
