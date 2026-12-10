@@ -20,6 +20,7 @@ export interface Subpingg {
 
 export interface Post {
   id: string
+  authorId: string
   title: string
   body: string | null
   author: Profile

@@ -91,6 +91,7 @@ function mapSubpingg(row: Tables<'subpinggs'>): Subpingg {
 function mapPost(row: FeedRow | AuthorPostsRow, viewerVote: VoteValue = 0): Post {
   return {
     id: row.id,
+    authorId: row.author_id,
     title: row.title,
     body: row.body,
     author: mapProfile(row.author),
@@ -503,7 +504,7 @@ export async function createPost(input: {
   subpinggId: string
   authorId: string
   title: string
-  body: string
+  body: string | null
   imageUrl: string | null
   videoUrl: string | null
 }): Promise<string> {
@@ -524,6 +525,49 @@ export async function createPost(input: {
     throw error
   }
   return data.id
+}
+
+export async function updatePost(
+  postId: string,
+  updates: Pick<
+    TablesUpdate<'posts'>,
+    'title' | 'body' | 'image_url' | 'video_url'
+  >,
+): Promise<void> {
+  const { data, error } = await getClient()
+    .from('posts')
+    .update({
+      title: updates.title,
+      body: updates.body,
+      image_url: updates.image_url,
+      video_url: updates.video_url,
+    })
+    .eq('id', postId)
+    .select('id')
+  if (error) {
+    throw error
+  }
+  if (!data.length) {
+    throw new Error(
+      'Post tidak ditemukan atau kamu tidak berhak mengubahnya.',
+    )
+  }
+}
+
+export async function deletePost(postId: string): Promise<void> {
+  const { data, error } = await getClient()
+    .from('posts')
+    .delete()
+    .eq('id', postId)
+    .select('id')
+  if (error) {
+    throw error
+  }
+  if (!data.length) {
+    throw new Error(
+      'Post tidak ditemukan atau kamu tidak berhak mengubahnya.',
+    )
+  }
 }
 
 export async function setPostVote(

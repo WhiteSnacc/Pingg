@@ -1,13 +1,18 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import CommentItem from '../components/CommentItem'
 import Navbar from '../components/Navbar'
 import ShareButton from '../components/ShareButton'
 import VoteButtons from '../components/VoteButtons'
 import { useAuth } from '../hooks/useAuth'
 import { formatRelativeTime } from '../lib/formatRelativeTime'
-import { createComment, getPostDetail, reportPost } from '../lib/queries'
+import {
+  createComment,
+  deletePost,
+  getPostDetail,
+  reportPost,
+} from '../lib/queries'
 import { getYouTubeEmbedUrl } from '../lib/youtube'
 import type { PostDetail } from '../types'
 
@@ -19,6 +24,7 @@ type PostLoadState =
 function PostPage() {
   const { id } = useParams()
   const { user, loading: authLoading } = useAuth()
+  const navigate = useNavigate()
   const [reloadToken, setReloadToken] = useState(0)
   const requestKey = `${id ?? ''}:${reloadToken}`
   const [postState, setPostState] = useState<PostLoadState>({
@@ -31,6 +37,9 @@ function PostPage() {
   const [reportSubmitting, setReportSubmitting] = useState(false)
   const [reportError, setReportError] = useState<string | null>(null)
   const [reported, setReported] = useState(false)
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [deleteSubmitting, setDeleteSubmitting] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
 
   useEffect(() => {
     let active = true
@@ -168,6 +177,23 @@ function PostPage() {
     }
   }
 
+  const handleDelete = async () => {
+    setDeleteSubmitting(true)
+    setDeleteError(null)
+    try {
+      await deletePost(post.id)
+      navigate(`/p/${post.community.slug}`, { replace: true })
+    } catch (error) {
+      setDeleteError(
+        error instanceof Error
+          ? error.message
+          : 'Post gagal dihapus. Silakan coba lagi.',
+      )
+    } finally {
+      setDeleteSubmitting(false)
+    }
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
       <Navbar />
@@ -277,7 +303,27 @@ function PostPage() {
               <span className="rounded-full border border-forest/20 bg-mint px-3 py-1.5 text-xs font-semibold text-forest">
                 {post.commentCount} komentar
               </span>
-              {user && user.id !== post.author.id ? (
+              {user?.id === post.authorId ? (
+                <>
+                  <Link
+                    to={`/post/${post.id}/edit`}
+                    className="rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-mint hover:text-forest"
+                  >
+                    Edit
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDeleteError(null)
+                      setDeleteDialogOpen(true)
+                    }}
+                    className="rounded-full border border-crimson/20 bg-red-50 px-3 py-1.5 text-xs font-medium text-crimson transition hover:bg-red-100"
+                  >
+                    Hapus
+                  </button>
+                </>
+              ) : null}
+              {user && user.id !== post.authorId ? (
                 <div className="flex flex-wrap items-center gap-2">
                   {reported ? (
                     <p role="status" className="text-xs text-forest">
@@ -428,6 +474,50 @@ function PostPage() {
           </div>
         </aside>
       </main>
+      {deleteDialogOpen ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4 py-6">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-post-title"
+            className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl"
+          >
+            <h2
+              id="delete-post-title"
+              className="text-lg font-bold text-slate-800"
+            >
+              Konfirmasi penghapusan
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600">
+              Hapus postingan ini? Komentar dan vote di dalamnya ikut terhapus.
+              Tindakan ini tidak bisa dibatalkan.
+            </p>
+            {deleteError ? (
+              <p role="alert" className="mt-3 text-sm text-crimson">
+                {deleteError}
+              </p>
+            ) : null}
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                disabled={deleteSubmitting}
+                onClick={() => setDeleteDialogOpen(false)}
+                className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={deleteSubmitting}
+                onClick={() => void handleDelete()}
+                className="rounded-full bg-crimson px-4 py-2 text-sm font-bold text-white transition hover:bg-red-700 disabled:opacity-60"
+              >
+                {deleteSubmitting ? 'Menghapus...' : 'Hapus'}
+              </button>
+            </div>
+          </section>
+        </div>
+      ) : null}
     </div>
   )
 }

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import PostForm from '../components/PostForm'
+import type { PostFormValues } from '../components/PostForm'
 import Navbar from '../components/Navbar'
 import { useAuth } from '../hooks/useAuth'
 import { createPost, getSubpinggs } from '../lib/queries'
-import { getYouTubeEmbedUrl } from '../lib/youtube'
 import type { Subpingg } from '../types'
 
 function CreatePostPage() {
@@ -13,13 +13,6 @@ function CreatePostPage() {
   const [communities, setCommunities] = useState<Subpingg[]>([])
   const [loadingCommunities, setLoadingCommunities] = useState(true)
   const [communityError, setCommunityError] = useState<string | null>(null)
-  const [subpinggId, setSubpinggId] = useState('')
-  const [title, setTitle] = useState('')
-  const [body, setBody] = useState('')
-  const [imageUrl, setImageUrl] = useState('')
-  const [videoUrl, setVideoUrl] = useState('')
-  const [submitting, setSubmitting] = useState(false)
-  const [submitError, setSubmitError] = useState<string | null>(null)
 
   useEffect(() => {
     let active = true
@@ -27,7 +20,6 @@ function CreatePostPage() {
       .then((data) => {
         if (active) {
           setCommunities(data)
-          setSubpinggId(data[0]?.id ?? '')
           setLoadingCommunities(false)
         }
       })
@@ -46,35 +38,19 @@ function CreatePostPage() {
     }
   }, [])
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (!user) {
-      return
+  const handleSubmit = async (values: PostFormValues) => {
+    if (!user || !values.subpinggId) {
+      throw new Error('Masuk dan pilih Subpingg untuk membuat postingan.')
     }
-    if (videoUrl.trim() && !getYouTubeEmbedUrl(videoUrl.trim())) {
-      setSubmitError('Gunakan URL video YouTube yang valid.')
-      return
-    }
-
-    setSubmitting(true)
-    setSubmitError(null)
-    try {
-      const postId = await createPost({
-        subpinggId,
-        authorId: user.id,
-        title: title.trim(),
-        body: body.trim(),
-        imageUrl: imageUrl.trim() || null,
-        videoUrl: videoUrl.trim() || null,
-      })
-      navigate(`/post/${postId}`)
-    } catch (error) {
-      setSubmitError(
-        error instanceof Error ? error.message : 'Post gagal diterbitkan.',
-      )
-    } finally {
-      setSubmitting(false)
-    }
+    const postId = await createPost({
+      subpinggId: values.subpinggId,
+      authorId: user.id,
+      title: values.title,
+      body: values.body,
+      imageUrl: values.imageUrl,
+      videoUrl: values.videoUrl,
+    })
+    navigate(`/post/${postId}`)
   }
 
   return (
@@ -110,106 +86,17 @@ function CreatePostPage() {
               Belum ada Subpingg untuk menerbitkan post.
             </p>
           ) : (
-            <form
-              className="mt-5 space-y-4"
-              onSubmit={(event) => void handleSubmit(event)}
-            >
-              <div>
-                <label
-                  htmlFor="post-subpingg"
-                  className="mb-1 block text-sm font-semibold text-slate-600"
-                >
-                  Subpingg
-                </label>
-                <select
-                  id="post-subpingg"
-                  required
-                  value={subpinggId}
-                  onChange={(event) => setSubpinggId(event.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:border-forest focus:outline-none"
-                >
-                  {communities.map((community) => (
-                    <option key={community.id} value={community.id}>
-                      p/{community.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label
-                  htmlFor="post-title"
-                  className="mb-1 block text-sm font-semibold text-slate-600"
-                >
-                  Judul
-                </label>
-                <input
-                  id="post-title"
-                  required
-                  maxLength={300}
-                  value={title}
-                  onChange={(event) => setTitle(event.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-forest focus:outline-none"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="post-body"
-                  className="mb-1 block text-sm font-semibold text-slate-600"
-                >
-                  Isi post
-                </label>
-                <textarea
-                  id="post-body"
-                  rows={6}
-                  maxLength={10000}
-                  value={body}
-                  onChange={(event) => setBody(event.target.value)}
-                  className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-forest focus:outline-none"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="post-image-url"
-                  className="mb-1 block text-sm font-semibold text-slate-600"
-                >
-                  URL gambar (opsional)
-                </label>
-                <input
-                  id="post-image-url"
-                  type="url"
-                  value={imageUrl}
-                  onChange={(event) => setImageUrl(event.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-forest focus:outline-none"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="post-video-url"
-                  className="mb-1 block text-sm font-semibold text-slate-600"
-                >
-                  URL video YouTube (opsional)
-                </label>
-                <input
-                  id="post-video-url"
-                  type="url"
-                  value={videoUrl}
-                  onChange={(event) => setVideoUrl(event.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-forest focus:outline-none"
-                />
-              </div>
-              {submitError ? (
-                <p role="alert" className="text-sm text-crimson">
-                  {submitError}
-                </p>
-              ) : null}
-              <button
-                type="submit"
-                disabled={submitting}
-                className="rounded-full bg-forest px-5 py-2.5 text-sm font-bold text-white transition hover:bg-green-700 disabled:opacity-60"
-              >
-                {submitting ? 'Menerbitkan...' : 'Terbitkan post'}
-              </button>
-            </form>
+            <PostForm
+              mode="create"
+              communities={communities}
+              initialValues={{
+                title: '',
+                body: '',
+                imageUrl: '',
+                videoUrl: '',
+              }}
+              onSubmit={handleSubmit}
+            />
           )}
         </section>
       </main>
