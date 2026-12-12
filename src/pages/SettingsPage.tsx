@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Navbar from '../components/Navbar'
+import SiteFooter from '../components/SiteFooter'
 import { useAuth } from '../hooks/useAuth'
 import { supabaseClient } from '../lib/supabase'
 
@@ -35,7 +36,7 @@ function SettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans antialiased text-slate-800">
+    <div className="flex min-h-screen flex-col bg-slate-50 font-sans antialiased text-slate-800">
       <Navbar />
       <main className="page-content mx-auto max-w-4xl px-4 py-8">
         <div className="mb-6 flex items-center justify-between gap-4 border-b-2 border-maroon pb-5">
@@ -124,6 +125,7 @@ function SettingsPage() {
           </div>
         </section>
       </main>
+      <SiteFooter />
     </div>
   )
 }

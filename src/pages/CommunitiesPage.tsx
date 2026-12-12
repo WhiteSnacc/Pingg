@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
+import SiteFooter from '../components/SiteFooter'
 import { getSubpinggs } from '../lib/queries'
 import type { Subpingg } from '../types'
 
@@ -34,44 +35,12 @@ function CommunitiesPage() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800">
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-800">
       <Navbar />
       <main className="page-content mx-auto max-w-7xl px-4 py-6">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
           <aside className="hidden lg:block">
             <nav aria-label="Menu komunitas" className="sticky top-24 space-y-5">
-              <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                <h2 className="px-3 pb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Jelajahi
-                </h2>
-                <a
-                  href="#semua"
-                  className="flex items-center gap-3 rounded-xl bg-mint px-3 py-2.5 text-sm font-bold text-forest"
-                >
-                  <span className="w-5 text-center" aria-hidden="true">
-                    ⌂
-                  </span>
-                  Semua komunitas
-                </a>
-                <a
-                  href="#populer"
-                  className="mt-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-forest"
-                >
-                  <span className="w-5 text-center" aria-hidden="true">
-                    ↗
-                  </span>
-                  Populer
-                </a>
-                <a
-                  href="#baru"
-                  className="mt-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-forest"
-                >
-                  <span className="w-5 text-center" aria-hidden="true">
-                    ✦
-                  </span>
-                  Komunitas baru
-                </a>
-              </section>
               <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <h2 className="px-3 pb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
                   Kategori
@@ -86,12 +55,6 @@ function CommunitiesPage() {
                   </Link>
                 ))}
               </section>
-              <Link
-                to="/communities/create"
-                className="flex w-full items-center justify-center gap-2 rounded-full border border-forest px-4 py-2.5 text-sm font-bold text-forest transition hover:bg-mint"
-              >
-                <span aria-hidden="true">＋</span> Buat komunitas
-              </Link>
             </nav>
           </aside>
 
@@ -122,40 +85,6 @@ function CommunitiesPage() {
                 <span aria-hidden="true">＋</span> Buat komunitas
               </Link>
             </header>
-
-            <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-1 pb-3">
-              <div
-                className="flex items-center gap-1"
-                role="tablist"
-                aria-label="Urutkan komunitas"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected="true"
-                  className="rounded-full bg-forest px-4 py-2 text-xs font-bold text-white"
-                >
-                  Untukmu
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected="false"
-                  className="rounded-full px-4 py-2 text-xs font-semibold text-slate-500 transition hover:bg-mint hover:text-forest"
-                >
-                  Populer
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected="false"
-                  className="hidden rounded-full px-4 py-2 text-xs font-semibold text-slate-500 transition hover:bg-mint hover:text-forest sm:inline-flex"
-                >
-                  Terbaru
-                </button>
-              </div>
-              <span className="text-xs text-slate-400">Komunitas pilihan</span>
-            </div>
 
             {loading ? (
               <p role="status" className="rounded-2xl bg-white p-5 text-sm text-slate-500">
@@ -214,6 +143,7 @@ function CommunitiesPage() {
           </section>
         </div>
       </main>
+      <SiteFooter />
     </div>
   )
 }

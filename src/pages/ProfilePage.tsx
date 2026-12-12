@@ -3,6 +3,7 @@ import type { FormEvent, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import PostCard from '../components/PostCard'
+import SiteFooter from '../components/SiteFooter'
 import { useAuth } from '../hooks/useAuth'
 import {
   getPostsByAuthorId,
@@ -93,9 +94,10 @@ function ProfilePage() {
   }
 
   const page = (content: ReactNode) => (
-    <div className="min-h-screen bg-gray-100 text-gray-800">
+    <div className="flex min-h-screen flex-col bg-gray-100 text-gray-800">
       <Navbar />
       {content}
+      <SiteFooter />
     </div>
   )
 

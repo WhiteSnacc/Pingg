@@ -23,7 +23,7 @@ function Navbar() {
   }
 
   return (
-    <nav className="site-nav sticky top-0 left-0 z-50 w-full border-b-2 border-maroon bg-mint">
+    <nav className="site-nav sticky top-0 left-0 z-50 w-full">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
         <div className="flex items-center gap-3">
           <button
@@ -48,7 +48,7 @@ function Navbar() {
         </div>
 
         <form
-          className="flex max-w-50 flex-1 items-center rounded-full border border-forest bg-white px-3 py-1.5 sm:max-w-75"
+          className="flex max-w-50 flex-1 items-center rounded-full border border-forest/40 bg-white/85 px-3 py-1.5 shadow-inner sm:max-w-75"
           role="search"
           onSubmit={handleSearch}
         >

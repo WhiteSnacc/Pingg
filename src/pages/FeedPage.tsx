@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Navbar from '../components/Navbar'
 import PostCard from '../components/PostCard'
+import SiteFooter from '../components/SiteFooter'
 import SubpinggList from '../components/SubpinggList'
 import { getFeed, getSubpinggs } from '../lib/queries'
 import type { Post, Subpingg } from '../types'
@@ -60,7 +61,7 @@ function FeedPage() {
     !isLoading && feedState.status === 'error' ? feedState.message : null
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800">
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-800">
       <Navbar />
       <main className="page-content mx-auto grid max-w-7xl grid-cols-1 items-start gap-6 px-4 py-6 lg:grid-cols-3">
         <section
@@ -124,9 +125,9 @@ function FeedPage() {
           )}
         </section>
 
-        <aside className="space-y-4 lg:sticky lg:top-24">
+        <aside className="space-y-4 lg:sticky lg:top-24 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:overscroll-contain">
           {!isLoading && !error ? (
-            <SubpinggList communities={communities.slice(0, 5)} />
+            <SubpinggList communities={communities.slice(0, 10)} />
           ) : null}
           <section className="rounded-2xl border border-forest/20 bg-white p-5 shadow-sm">
             <h2 className="font-bold text-slate-800">Tentang Pingg!</h2>
@@ -135,8 +136,32 @@ function FeedPage() {
               komunitas yang kamu suka.
             </p>
           </section>
+          <figure className="rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
+            <div
+              className="rounded-xl p-2"
+              style={{
+                backgroundImage: "url('/rainbow-glitter-border.gif')",
+                backgroundSize: '100% 100%',
+              }}
+            >
+              <a
+                href="https://youtu.be/xvFZjo5PgG0?si=ktvhqS1LMQIafNE6"
+                target="_blank"
+              >
+              <img
+                src="/donatedeveloper.png"
+                alt="Ilustrasi dukungan untuk developer Pingg"
+                className="block h-auto w-full rounded-lg"
+              />
+              </a>
+            </div>
+            <figcaption className="px-2 pt-2 text-center text-xs font-medium text-slate-500">
+              Dukungan untuk developer Pingg! (tapi boong :v)
+            </figcaption>
+          </figure>
         </aside>
       </main>
+      <SiteFooter />
     </div>
   )
 }
