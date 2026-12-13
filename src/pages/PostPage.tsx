@@ -269,7 +269,7 @@ function PostPage() {
                   src={post.imageUrl}
                   alt={`Gambar untuk ${post.title}`}
                   loading="lazy"
-                  className="max-h-112 w-full rounded-2xl border border-slate-100 object-cover"
+                  className="block h-auto w-full rounded-2xl border border-slate-100 object-contain"
                 />
               ) : null}
               {post.youtubeUrl ? (
