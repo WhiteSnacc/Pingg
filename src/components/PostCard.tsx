@@ -1,5 +1,8 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatRelativeTime } from '../lib/formatRelativeTime'
+import { reportPost } from '../lib/queries'
+import { useAuth } from '../hooks/useAuth'
 import type { Post } from '../types'
 import ShareButton from './ShareButton'
 import VoteButtons from './VoteButtons'
@@ -9,6 +12,55 @@ interface PostCardProps {
 }
 
 function PostCard({ post }: PostCardProps) {
+  const { user, loading: authLoading } = useAuth()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [reportSubmitting, setReportSubmitting] = useState(false)
+  const [reported, setReported] = useState(false)
+  const [reportError, setReportError] = useState<string | null>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!menuOpen) {
+      return
+    }
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(event.target as Node)
+      ) {
+        setMenuOpen(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handlePointerDown)
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown)
+    }
+  }, [menuOpen])
+
+  const handleReport = async () => {
+    if (!user || reportSubmitting) {
+      return
+    }
+
+    setReportSubmitting(true)
+    setReportError(null)
+    try {
+      await reportPost(post.id)
+      setReported(true)
+      setMenuOpen(false)
+    } catch (error) {
+      setReportError(
+        error instanceof Error
+          ? error.message
+          : 'Laporan gagal dikirim. Silakan coba lagi.',
+      )
+    } finally {
+      setReportSubmitting(false)
+    }
+  }
+
   return (
     <article className="space-y-3 rounded-3xl border border-forest/20 bg-white p-5 shadow-sm transition hover:border-forest/50">
       <header className="flex items-center justify-between gap-3">
@@ -48,15 +100,63 @@ function PostCard({ post }: PostCardProps) {
             </div>
           </div>
         </div>
-        <button
-          type="button"
-          aria-label="Menu post"
-          className="shrink-0 rounded-full p-1.5 text-slate-400 transition hover:bg-mint/50 hover:text-forest"
-        >
-          <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />
-          </svg>
-        </button>
+        <div ref={menuRef} className="relative shrink-0">
+          <button
+            type="button"
+            aria-label="Menu postingan"
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+            className="rounded-full p-1.5 text-slate-400 transition hover:bg-mint/50 hover:text-forest"
+          >
+            <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />
+            </svg>
+          </button>
+
+          {menuOpen ? (
+            <div
+              role="menu"
+              className="absolute right-0 z-20 mt-1 w-44 rounded-xl border border-slate-200 bg-white p-1 shadow-lg"
+            >
+              {authLoading ? (
+                <p className="px-3 py-2 text-xs text-slate-500">Memuat...</p>
+              ) : !user ? (
+                <Link
+                  role="menuitem"
+                  to="/login"
+                  onClick={() => setMenuOpen(false)}
+                  className="block rounded-lg px-3 py-2 text-left text-xs font-semibold text-crimson transition hover:bg-red-50"
+                >
+                  Laporkan postingan
+                </Link>
+              ) : user.id === post.authorId ? (
+                <p className="px-3 py-2 text-xs text-slate-500">
+                  Tidak bisa melaporkan postingan sendiri
+                </p>
+              ) : reported ? (
+                <p role="status" className="px-3 py-2 text-xs font-semibold text-forest">
+                  Laporan telah dikirim
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={reportSubmitting}
+                  onClick={() => void handleReport()}
+                  className="w-full rounded-lg px-3 py-2 text-left text-xs font-semibold text-crimson transition hover:bg-red-50 disabled:opacity-60"
+                >
+                  {reportSubmitting ? 'Mengirim...' : 'Laporkan postingan'}
+                </button>
+              )}
+              {reportError ? (
+                <p role="alert" className="px-3 py-2 text-xs text-crimson">
+                  {reportError}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
       </header>
 
       <div className="space-y-2">
